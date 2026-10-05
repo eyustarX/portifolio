@@ -56,28 +56,33 @@ export function ContactSection() {
     setSubmitState('submitting');
 
     // Support Web3Forms when VITE_WEB3FORMS_ACCESS_KEY is configured
-    if (siteConfig.web3formsKey) {
+    const web3formsKey = siteConfig.web3formsKey.trim();
+    if (web3formsKey) {
       try {
         const res = await fetch('https://api.web3forms.com/submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({
-            access_key: siteConfig.web3formsKey,
+            access_key: web3formsKey,
+            from_name: 'Eyob Tamiru Portfolio',
             name: formData.name.trim(),
             email: formData.email.trim(),
             subject: formData.subject.trim() || `Portfolio Inquiry from ${formData.name.trim()}`,
             message: formData.message.trim(),
           }),
         });
-        const data = (await res.json()) as { success?: boolean };
-        if (!res.ok || !data.success) throw new Error('Submission failed');
+        const data = (await res.json()) as { success?: boolean; message?: string };
+        if (!res.ok || !data.success) {
+          throw new Error(data.message || 'Submission failed');
+        }
         setSubmitState('sent');
         setFormData({ name: '', email: '', subject: '', message: '' });
         return;
-      } catch {
+      } catch (err) {
+        const reason = err instanceof Error && err.message ? ` (${err.message})` : '';
         setSubmitState('error');
         setErrorMsg(
-          `Direct submission encountered an issue. You can email me directly at ${siteConfig.email}.`
+          `Direct submission failed${reason}. You can email me directly at ${siteConfig.email}.`
         );
         return;
       }

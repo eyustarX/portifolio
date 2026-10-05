@@ -18,7 +18,7 @@ export function Footer() {
             <span className="font-mono text-xs text-slate-400">{siteConfig.location}</span>
           </div>
           <p className="mt-1.5 text-xs text-slate-500">
-            Engineered with React, TypeScript, Three.js &amp; Framer Motion.
+            &copy; {new Date().getFullYear()} {siteConfig.name}. All rights reserved.
           </p>
         </div>
 
